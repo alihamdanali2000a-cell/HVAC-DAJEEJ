@@ -6,7 +6,6 @@ import {
   ExternalLink,
   FileText,
   FolderOpen,
-  Globe,
   HardDrive,
   Image as ImageIcon,
   LayoutGrid,
@@ -22,6 +21,7 @@ import { collection, limit, onSnapshot, query } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { getDepartmentLabel, translations } from '../i18n';
 import { CompletedProject, Language, ProjectAttachment, UserProfile } from '../types';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface UploadedFileRecord extends ProjectAttachment {
   projectId: string;
@@ -33,7 +33,7 @@ interface UploadedFileRecord extends ProjectAttachment {
 
 interface AdminDashboardViewProps {
   lang: Language;
-  onToggleLang: () => void;
+  onSelectLang: (next: Language) => void;
   adminEmail: string;
   adminUid: string;
   onSignOut: () => void;
@@ -60,7 +60,7 @@ function formatDate(val: unknown, lang: Language, fallback: string): string {
   const ms = toMillis(val);
   if (!ms) return fallback;
   try {
-    return new Date(ms).toLocaleDateString(lang === 'ar' ? 'ar-KW' : 'en-US', {
+    return new Date(ms).toLocaleDateString(lang === 'ar' ? 'ar-KW' : lang === 'hi' ? 'hi-IN' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -74,7 +74,7 @@ function formatDateTime(val: unknown, lang: Language, fallback: string): string 
   const ms = toMillis(val);
   if (!ms) return fallback;
   try {
-    return new Date(ms).toLocaleString(lang === 'ar' ? 'ar-KW' : 'en-US', {
+    return new Date(ms).toLocaleString(lang === 'ar' ? 'ar-KW' : lang === 'hi' ? 'hi-IN' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -100,7 +100,7 @@ function isImageFile(file: ProjectAttachment): boolean {
 
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   lang,
-  onToggleLang,
+  onSelectLang,
   adminEmail,
   adminUid,
   onSignOut,
@@ -283,14 +283,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={onToggleLang}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-            >
-              <Globe className="w-3.5 h-3.5" />
-              <span>{t.switchLang}</span>
-            </button>
+            <LanguageSwitcher lang={lang} onSelectLang={onSelectLang} compact />
 
             <button
               type="button"

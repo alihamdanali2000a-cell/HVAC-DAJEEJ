@@ -69,7 +69,7 @@ export function formatMonthDisplay(monthKey: string, lang: Language): string {
   if (!/^\d{4}-\d{2}$/.test(monthKey)) return monthKey;
   const [y, m] = monthKey.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, 15, 12, 0, 0));
-  return dt.toLocaleDateString(lang === 'ar' ? 'ar-KW' : 'en-US', {
+  return dt.toLocaleDateString(lang === 'ar' ? 'ar-KW' : lang === 'hi' ? 'hi-IN' : 'en-US', {
     year: 'numeric',
     month: 'long',
     timeZone: 'UTC',

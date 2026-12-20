@@ -94,7 +94,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
       'toDate' in ts &&
       typeof (ts as { toDate: () => Date }).toDate === 'function'
     ) {
-      return (ts as { toDate: () => Date }).toDate().toLocaleString(lang === 'ar' ? 'ar-KW' : 'en-GB', {
+      return (ts as { toDate: () => Date }).toDate().toLocaleString(lang === 'ar' ? 'ar-KW' : lang === 'hi' ? 'hi-IN' : 'en-GB', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

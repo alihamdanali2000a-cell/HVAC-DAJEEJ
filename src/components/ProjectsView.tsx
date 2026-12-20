@@ -422,7 +422,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
     if (!createdAt || typeof createdAt !== 'object' || !('toDate' in createdAt)) return '';
     try {
       const dt = (createdAt as { toDate: () => Date }).toDate();
-      return dt.toLocaleString(lang === 'ar' ? 'ar-KW' : 'en-US', {
+      return dt.toLocaleString(lang === 'ar' ? 'ar-KW' : lang === 'hi' ? 'hi-IN' : 'en-US', {
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',

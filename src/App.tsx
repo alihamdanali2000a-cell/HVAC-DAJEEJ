@@ -93,7 +93,7 @@ function WorkspaceApp() {
   const [lang, setLang] = useState<Language>(() => {
     try {
       const saved = localStorage.getItem('hvac_dajeej_lang');
-      return saved === 'en' ? 'en' : 'ar';
+      return saved === 'en' || saved === 'hi' ? saved : 'ar';
     } catch {
       return 'ar';
     }
@@ -772,7 +772,7 @@ function WorkspaceApp() {
     return (
       <AdminDashboardView
         lang={lang}
-        onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
+        onSelectLang={setLang}
         adminEmail={firebaseUser.email || profile?.email || ''}
         adminUid={firebaseUser.uid}
         onSignOut={() => {
@@ -789,7 +789,7 @@ function WorkspaceApp() {
     return (
       <AuthScreen
         lang={lang}
-        onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
+        onSelectLang={setLang}
         pendingGoogleUser={firebaseUser && !profile ? firebaseUser : null}
         pendingApprovalProfile={isPendingOrRejectedManager ? profile : null}
         onRefreshApprovalStatus={handleRefreshApprovalStatus}
@@ -1195,7 +1195,7 @@ function WorkspaceApp() {
             {activeTab === 'settings' && (
               <SettingsView
                 lang={lang}
-                onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
+                onSelectLang={setLang}
                 profile={profile}
                 isAdmin={isAdmin}
                 isApprovedSeniorManager={isApprovedSeniorManager}

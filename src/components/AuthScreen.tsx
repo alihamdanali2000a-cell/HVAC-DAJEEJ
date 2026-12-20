@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   Fingerprint,
-  Globe,
   KeyRound,
   Lock,
   Mail,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { User } from 'firebase/auth';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import {
   BiometricRecord,
   clearBiometricRecord,
@@ -109,7 +109,7 @@ function removeSavedAccountHint(
 
 interface AuthScreenProps {
   lang: Language;
-  onToggleLang: () => void;
+  onSelectLang: (next: Language) => void;
   pendingGoogleUser: User | null;
   pendingApprovalProfile?: UserProfile | null;
   onRefreshApprovalStatus?: () => Promise<void>;
@@ -120,7 +120,7 @@ interface AuthScreenProps {
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   lang,
-  onToggleLang,
+  onSelectLang,
   pendingGoogleUser,
   pendingApprovalProfile,
   onRefreshApprovalStatus,
@@ -529,14 +529,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <span aria-hidden="true">·</span>
             <span>{t.brandSubtitle}</span>
           </div>
-          <button
-            type="button"
-            onClick={onToggleLang}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
-          >
-            <Globe className="w-4 h-4 text-[#0A3D73]" />
-            <span>{t.switchLang}</span>
-          </button>
+          <LanguageSwitcher lang={lang} onSelectLang={onSelectLang} compact />
         </div>
       </header>
 

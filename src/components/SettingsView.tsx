@@ -4,7 +4,6 @@ import {
   BellOff,
   CheckCircle2,
   Fingerprint,
-  Globe,
   Lock,
   LogOut,
   ShieldCheck,
@@ -12,10 +11,11 @@ import {
 } from 'lucide-react';
 import { getDepartmentLabel, translations } from '../i18n';
 import { Language, NotificationPreferences, UserProfile } from '../types';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface SettingsViewProps {
   lang: Language;
-  onToggleLang: () => void;
+  onSelectLang: (next: Language) => void;
   profile: UserProfile;
   isAdmin: boolean;
   isApprovedSeniorManager: boolean;
@@ -31,7 +31,7 @@ type BooleanPrefKey = keyof NotificationPreferences;
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   lang,
-  onToggleLang,
+  onSelectLang,
   profile,
   isAdmin,
   isApprovedSeniorManager,
@@ -190,21 +190,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* Language Switch */}
-          <div className="flex items-center justify-between gap-3 py-2 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 py-2 border-b border-slate-100">
             <div>
               <div className="text-sm font-semibold text-slate-900">{t.settingsLanguageLabel}</div>
               <div className="text-xs text-slate-500">
-                {lang === 'ar' ? 'العربية / English' : 'English / العربية'}
+                العربية / English / हिन्दी
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onToggleLang}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#0A3D73] bg-sky-50 hover:bg-sky-100 border border-[#0A3D73]/25 rounded-lg transition-colors whitespace-nowrap"
-            >
-              <Globe className="w-4 h-4" />
-              <span>{t.switchLang}</span>
-            </button>
+            <LanguageSwitcher lang={lang} onSelectLang={onSelectLang} />
           </div>
 
           {/* Biometric Lock */}
@@ -355,6 +348,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <span>
                 {lang === 'ar'
                   ? 'بعض التنبيهات موقوفة حالياً. يمكنك إعادة تفعيلها في أي وقت من المفاتيح أعلاه.'
+                  : lang === 'hi'
+                  ? 'कुछ अलर्ट अभी बंद हैं। आप उन्हें ऊपर दिए गए स्विच से कभी भी फिर से चालू कर सकते हैं।'
                   : 'Some alerts are currently muted. You can re-enable them anytime above.'}
               </span>
             </div>
