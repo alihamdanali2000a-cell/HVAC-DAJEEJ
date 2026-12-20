@@ -1,0 +1,6 @@
+{
+  "name": "HVAC Dajeej",
+  "description": "Bilingual workforce, overtime, completed contracts, and GPS attendance portal for HVAC Dajeej Refrigeration & Air Conditioning in Kuwait.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

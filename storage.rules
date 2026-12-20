@@ -1,0 +1,62 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global Safety Net (Default-Deny for Non-Admins; Admins Can Read All Files)
+    match /{allPaths=**} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == 'GXyAT7hcFZRO4D3cdA37B36t6Xn2' ||
+        (
+          request.auth.token.email == 'alihamdanali2000a@gmail.com' &&
+          request.auth.token.email_verified == true
+        )
+      );
+    }
+
+    function isValidDepartment(dept) {
+      return dept in ['maintenance', 'installations', 'ventilation', 'cooling'];
+    }
+
+    function isAllowedContentType(ct) {
+      return ct.matches('image/.*') ||
+        ct == 'application/pdf' ||
+        ct == 'text/plain' ||
+        ct == 'application/msword' ||
+        ct == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+        ct == 'application/vnd.ms-excel' ||
+        ct == 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    }
+
+    // Project / Dispatch Visit Attachments (Immutable Once Uploaded; Images, PDFs, Office Docs up to 10 MB)
+    match /projectAttachments/{department}/{fileName} {
+      allow read: if isSignedIn() && isValidDepartment(department);
+
+      allow create: if isSignedIn() &&
+        isValidDepartment(department) &&
+        fileName.size() >= 1 &&
+        fileName.size() <= 160 &&
+        request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 10 * 1024 * 1024 &&
+        isAllowedContentType(request.resource.contentType) &&
+        request.resource.metadata['uploadedByUid'] == request.auth.uid &&
+        request.resource.metadata['department'] == department;
+
+      // Prevent overwriting existing files uploaded by other users
+      allow update: if false;
+
+      // Only the original uploader or an Admin may delete stored files
+      allow delete: if isSignedIn() &&
+        isValidDepartment(department) &&
+        (isAdmin() || resource.metadata['uploadedByUid'] == request.auth.uid);
+    }
+  }
+}

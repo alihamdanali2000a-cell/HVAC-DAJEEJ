@@ -1,0 +1,17 @@
+{
+  "name": "HVAC Dajeej | اتش فاك الضجيج",
+  "short_name": "HVAC Dajeej",
+  "description": "HVAC Dajeej Refrigeration & Air Conditioning Workforce & GPS Attendance Portal (Kuwait)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0A3D73",
+  "icons": [
+    {
+      "src": "/assets/aistudio/HVAC_LOGO_NEW_90016b49.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

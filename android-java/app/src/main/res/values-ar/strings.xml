@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">اتش فاك الضجيج</string>
+    <string name="switch_lang">English</string>
+    <string name="sign_in">تسجيل الدخول</string>
+    <string name="create_account">إنشاء حساب جديد</string>
+    <string name="email_method">البريد الإلكتروني</string>
+    <string name="phone_method">هاتف الكويت (+965)</string>
+    <string name="full_name_hint">الاسم الكامل</string>
+    <string name="email_hint">البريد الإلكتروني</string>
+    <string name="phone_hint">رقم الهاتف الكويتي (مثال: 99123456)</string>
+    <string name="password_hint">كلمة المرور (6 أحرف فأكثر)</string>
+    <string name="remember_me">حفظ معلومات الدخول وتفعيل البصمة / Face ID</string>
+    <string name="forgot_password">نسيت كلمة السر؟</string>
+    <string name="biometric_unlock">الدخول بالبصمة أو Face ID</string>
+    <string name="role_supervisor">مشرف قسم (صلاحية قسم واحد فقط)</string>
+    <string name="role_senior_manager">مدير أعلى (جميع الأقسام - بموافقة الأدمن)</string>
+    <string name="verify_account_title">تفعيل وتأكيد الحساب</string>
+    <string name="verification_code_hint">كود التفعيل من الأدمن (أو فعّل عبر رابط الإيميل)</string>
+    <string name="check_email_verified">تحقق من التفعيل / تفعيل الكود</string>
+    <string name="resend_verification">إعادة إرسال رابط التحقق للإيميل</string>
+    <string name="sign_out">تسجيل الخروج</string>
+
+    <string name="dept_maintenance">قسم الصيانة</string>
+    <string name="dept_installations">قسم التركيبات</string>
+    <string name="dept_ventilation">قسم التهوية</string>
+    <string name="dept_cooling">قسم التبريد</string>
+
+    <string name="nav_employees">الموظفين والبحث</string>
+    <string name="nav_add_employee">إضافة موظف جديد</string>
+    <string name="nav_overtime">الأوفر تايم اليومي</string>
+    <string name="nav_projects">المشاريع المنجزة</string>
+    <string name="nav_attendance">بصمة الدوام GPS</string>
+    <string name="nav_notifications">إشعارات الأدمن والموافقات</string>
+
+    <string name="search_employee_hint">ابحث باسم الموظف أو رقمه…</string>
+    <string name="all_departments">جميع الأقسام</string>
+    <string name="employee_number_hint">رقم الموظف (أحرف أو أرقام أو - أو _)</string>
+    <string name="employee_name_hint">اسم الموظف الكامل</string>
+    <string name="job_title_hint">المسمى الوظيفي</string>
+    <string name="base_hours_hint">ساعات العمل اليومية الأساسية (1 - 24)</string>
+    <string name="save_employee">حفظ الموظف</string>
+
+    <string name="work_date_label">تاريخ العمل (YYYY-MM-DD)</string>
+    <string name="regular_hours_hint">الساعات الأساسية</string>
+    <string name="overtime_hours_hint">ساعات الأوفر تايم (أي رقم موجب)</string>
+    <string name="notes_hint">ملاحظات (اختياري)</string>
+    <string name="save_overtime">تسجيل الأوفر تايم</string>
+
+    <string name="select_technicians_btn">اختيار الفنيين المشاركين (واحد أو أكثر)</string>
+    <string name="project_duration_hint">الوقت المنجز في المشروع (مثال: 6 ساعات أو 3 أيام)</string>
+    <string name="search_project_hint">ابحث برقم العقد أو اسم المشروع أو الفني…</string>
+    <string name="hours_admin_only_notice">عرض ساعات العمل وتفاصيل الشغل متاح للأدمن والإدارة العليا فقط.</string>
+    <string name="contract_name_hint">اسم العقد / المشروع</string>
+    <string name="contract_number_hint">رقم العقد</string>
+    <string name="completion_date_label">تاريخ الإنجاز (YYYY-MM-DD)</string>
+    <string name="save_project">حفظ المشروع المنجز</string>
+
+    <string name="detect_gps">تحديد الموقع GPS بالكويت</string>
+    <string name="punch_in">تسجيل بصمة دخول (GPS)</string>
+    <string name="punch_out">تسجيل بصمة خروج (GPS)</string>
+    <string name="open_map">فتح على الخريطة</string>
+
+    <string name="notif_title_hint">عنوان الإشعار</string>
+    <string name="notif_body_hint">نص الإشعار</string>
+    <string name="send_notification">إرسال الإشعار (للأدمن فقط)</string>
+    <string name="generate_code">إنشاء كود تفعيل جديد</string>
+    <string name="approve">موافقة</string>
+    <string name="reject">رفض</string>
+    <string name="edit_label">تعديل</string>
+    <string name="save_changes">حفظ التعديلات</string>
+    <string name="delete_label">حذف</string>
+    <string name="projects_immutable_notice">المشاريع المحفوظة والأيام السابقة محمية ولا يمكن تعديلها أو حذفها إلا من الأدمن والإدارة، مع إمكانية تحويل المشروع قيد العمل إلى جاهز عند اكتماله.</string>
+    <string name="edit_overtime_title">تعديل سجل الأوفر تايم</string>
+    <string name="edit_project_title">تعديل بيانات المشروع المنجز</string>
+    <string name="edit_employee_title">تعديل بيانات الموظف</string>
+    <string name="view_details_label">التفاصيل الكاملة</string>
+    <string name="project_full_details_title">التفاصيل الكاملة للعقد والمشروع</string>
+
+    <string name="pending_approval_banner">حساب المدير الأعلى بانتظار موافقة الأدمن قبل الاطلاع على بيانات الأقسام.</string>
+    <string name="rejected_approval_banner">تم رفض طلب حساب المدير الأعلى من قبل الأدمن.</string>
+
+    <string name="back_btn">رجوع</string>
+    <string name="nav_settings">الإعدادات العامة والإشعارات</string>
+    <string name="project_status_label">حالة المشروع</string>
+    <string name="project_status_completed">جاهز / مكتمل</string>
+    <string name="project_status_in_progress">قيد العمل</string>
+    <string name="mark_project_ready">تحويل إلى جاهز</string>
+    <string name="project_marked_ready_toast">تم تحويل المشروع إلى جاهز بنجاح</string>
+    <string name="all_statuses">جميع الحالات</string>
+
+    <string name="settings_account_section">الحساب واللغة</string>
+    <string name="settings_notifications_section">تخصيص الإشعارات (سماح / إيقاف لكل إشعار)</string>
+    <string name="allow_all_notifs">تفعيل الكل</string>
+    <string name="mute_all_notifs">إيقاف الكل</string>
+    <string name="pref_push_enabled">إشعارات الجهاز الفورية</string>
+    <string name="pref_admin_broadcasts">تعميمات وإعلانات الأدمن</string>
+    <string name="pref_forgot_project">تذكير نسيان مشروع شغال</string>
+    <string name="pref_forgot_attendance">تذكير نسيان بصمة الدخول / الخروج</string>
+    <string name="pref_project_completed">إشعارات المشاريع الجاهزة</string>
+    <string name="pref_project_in_progress">إشعارات المشاريع قيد العمل</string>
+    <string name="pref_attendance_punch">إشعارات بصمات الدوام GPS</string>
+    <string name="pref_overtime_alerts">إشعارات تسجيل الأوفر تايم</string>
+    <string name="pref_employee_added">إشعارات إضافة فني جديد</string>
+
+    <string name="smart_reminders_title">تنبيهات وتذكيرات ذكية</string>
+    <string name="team_activity_alerts_title">إشعارات نشاط الفريق المباشرة</string>
+    <string name="open_notif_settings">إعدادات الإشعارات</string>
+    <string name="cat_projects">المشاريع</string>
+    <string name="cat_overtime">الأوفر تايم</string>
+    <string name="cat_attendance">البصمات</string>
+    <string name="search_inside_subpage_hint">ابحث داخل السجلات هنا…</string>
+    <string name="filter_date_hint">تصفية بالتاريخ (YYYY-MM-DD)</string>
+    <string name="clear_filter">مسح</string>
+
+    <string name="period_day">يوم</string>
+    <string name="period_month">شهر</string>
+    <string name="period_year">سنة</string>
+    <string name="period_all">الكل</string>
+    <string name="export_excel_btn">تصدير إكسل (.xls)</string>
+    <string name="export_csv_btn">CSV</string>
+    <string name="save_month_btn">حفظ الشهر</string>
+    <string name="reset_overtime_btn">حفظ الشهر وتصفير الأوفر تايم</string>
+    <string name="dept_breakdown_btn">تفاصيل الأقسام والأرشيف</string>
+    <string name="search_ledger_hint">ابحث بالموظف أو المشروع أو القسم أو التاريخ…</string>
+    <string name="active_month_ot_label">أوفر تايم الشهر الحالي (يتصفر شهرياً)</string>
+    <string name="yearly_calc_label">الإجمالي السنوي</string>
+    <string name="monthly_calc_label">الإجمالي الشهري</string>
+</resources>

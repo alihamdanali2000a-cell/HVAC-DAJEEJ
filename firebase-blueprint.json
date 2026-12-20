@@ -1,0 +1,708 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Account profile for admin, senior manager (all-department read with admin approval), or department supervisor.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "department": {
+          "type": "string",
+          "enum": ["maintenance", "installations", "ventilation", "cooling"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["supervisor", "senior_manager", "admin"]
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["approved", "pending", "rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "phone", "department", "role", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit admin membership record granting full cross-department permissions.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "grantedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedByUid", "createdAt"]
+    },
+    "ActivationCode": {
+      "title": "ActivationCode",
+      "description": "Admin-issued department activation code for new email/phone account registration.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "department": {
+          "type": "string",
+          "enum": ["maintenance", "installations", "ventilation", "cooling"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "department", "active", "createdByUid", "createdAt"]
+    },
+    "NotificationMessage": {
+      "title": "NotificationMessage",
+      "description": "Announcement or alert broadcast exclusively by an Admin to all or a specific department.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600
+        },
+        "targetDepartment": {
+          "type": "string",
+          "enum": ["all", "maintenance", "installations", "ventilation", "cooling"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["normal", "urgent"]
+        },
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "body", "targetDepartment", "priority", "senderUid", "senderName", "createdAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "HVAC Dajeej employee belonging strictly to one department.",
+      "type": "object",
+      "properties": {
+        "employeeNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "jobTitle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "department": {
+          "type": "string",
+          "enum": ["maintenance", "installations", "ventilation", "cooling"]
+        },
+        "baseDailyHours": {
+          "type": "number"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeNumber", "name", "phone", "jobTitle", "department", "baseDailyHours", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "OvertimeLog": {
+      "title": "OvertimeLog",
+      "description": "Recorded overtime hours for an employee (supports any positive number of hours).",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "department": {
+          "type": "string",
+          "enum": ["maintenance", "installations", "ventilation", "cooling"]
+        },
+        "workDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "regularHours": {
+          "type": "number"
+        },
+        "overtimeHours": {
+          "type": "number"
+        },
+        "shiftType": {
+          "type": "string",
+          "enum": ["regular", "night", "holiday"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "loggedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeId", "employeeNumber", "employeeName", "department", "workDate", "regularHours", "overtimeHours", "shiftType", "notes", "loggedByUid", "createdAt"]
+    },
+    "CompletedProject": {
+      "title": "CompletedProject",
+      "description": "Completed HVAC contract project linked to one or more technicians with time spent.",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "technicians": {
+          "type": "array",
+          "description": "All technicians who worked on the project.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "employeeId": { "type": "string" },
+              "employeeNumber": { "type": "string" },
+              "employeeName": { "type": "string" }
+            },
+            "required": ["employeeId", "employeeNumber", "employeeName"]
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Metadata references to files uploaded to Firebase Storage for this project visit.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "maxLength": 140 },
+              "url": { "type": "string", "maxLength": 1000 },
+              "storagePath": { "type": "string", "maxLength": 300 },
+              "contentType": { "type": "string", "maxLength": 120 },
+              "sizeBytes": { "type": "number" },
+              "uploadedByUid": { "type": "string", "maxLength": 128 },
+              "uploadedAtIso": { "type": "string", "maxLength": 40 }
+            },
+            "required": ["name", "url", "storagePath", "contentType", "sizeBytes", "uploadedByUid", "uploadedAtIso"]
+          }
+        },
+        "durationLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "contractName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "contractNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "department": {
+          "type": "string",
+          "enum": ["maintenance", "installations", "ventilation", "cooling"]
+        },
+        "locationArea": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "accuracyMeters": {
+          "type": "number"
+        },
+        "locationSource": {
+          "type": "string",
+          "enum": ["gps", "manual"]
+        },
+        "projectStatus": {
+          "type": "string",
+          "enum": ["completed", "in_progress"]
+        },
+        "projectMasterId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "visitTimeLabel": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "completionDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "loggedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeId", "employeeNumber", "employeeName", "contractName", "contractNumber", "department", "locationArea", "completionDate", "notes", "loggedByUid", "createdAt"]
+    },
+    "AttendanceLog": {
+      "title": "AttendanceLog",
+      "description": "Employee check-in/check-out fingerprint log with Kuwait GPS coordinates and area.",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "department": {
+          "type": "string",
+          "enum": ["maintenance", "installations", "ventilation", "cooling"]
+        },
+        "punchType": {
+          "type": "string",
+          "enum": ["check_in", "check_out"]
+        },
+        "punchDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "punchTimeLabel": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "accuracyMeters": {
+          "type": "number"
+        },
+        "areaAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "areaEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "locationSource": {
+          "type": "string",
+          "enum": ["gps", "manual"]
+        },
+        "loggedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["employeeId", "employeeNumber", "employeeName", "department", "punchType", "punchDate", "punchTimeLabel", "latitude", "longitude", "accuracyMeters", "areaAr", "areaEn", "locationSource", "loggedByUid", "createdAt"]
+    },
+    "ActivityAlert": {
+      "title": "ActivityAlert",
+      "description": "Automatic activity alert sent to Admin & Senior Managers for completed/in-progress projects, GPS punches, overtime logs, and new employees.",
+      "type": "object",
+      "properties": {
+        "alertType": {
+          "type": "string",
+          "enum": ["project_completed", "project_in_progress", "attendance_punch", "overtime_logged", "employee_added"]
+        },
+        "department": {
+          "type": "string",
+          "enum": ["maintenance", "installations", "ventilation", "cooling"]
+        },
+        "titleAr": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "bodyAr": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600
+        },
+        "bodyEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "targetTab": {
+          "type": "string",
+          "enum": ["projects", "attendance", "overtime", "employees"]
+        },
+        "relatedId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["alertType", "department", "titleAr", "titleEn", "bodyAr", "bodyEn", "actorUid", "actorName", "targetTab", "createdAt"]
+    },
+    "MonthlyArchive": {
+      "title": "MonthlyArchive",
+      "description": "Saved full monthly calculation snapshot covering overtime hours, completed/in-progress projects, attendance punches, department breakdowns, and monthly overtime reset state.",
+      "type": "object",
+      "properties": {
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "yearKey": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^\\d{4}$"
+        },
+        "scopeDepartment": {
+          "type": "string",
+          "enum": ["all", "maintenance", "installations", "ventilation", "cooling"]
+        },
+        "totalOvertimeHours": { "type": "number" },
+        "totalRegularHours": { "type": "number" },
+        "overtimeEntriesCount": { "type": "number" },
+        "totalProjectsCount": { "type": "number" },
+        "completedProjectsCount": { "type": "number" },
+        "inProgressProjectsCount": { "type": "number" },
+        "totalAttendancePunches": { "type": "number" },
+        "checkInCount": { "type": "number" },
+        "checkOutCount": { "type": "number" },
+        "maintenanceOvertime": { "type": "number" },
+        "installationsOvertime": { "type": "number" },
+        "ventilationOvertime": { "type": "number" },
+        "coolingOvertime": { "type": "number" },
+        "maintenanceProjects": { "type": "number" },
+        "installationsProjects": { "type": "number" },
+        "ventilationProjects": { "type": "number" },
+        "coolingProjects": { "type": "number" },
+        "maintenancePunches": { "type": "number" },
+        "installationsPunches": { "type": "number" },
+        "ventilationPunches": { "type": "number" },
+        "coolingPunches": { "type": "number" },
+        "overtimeResetApplied": { "type": "boolean" },
+        "resetCutoffMs": { "type": "number" },
+        "autoGenerated": { "type": "boolean" },
+        "savedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "savedByName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "monthKey",
+        "yearKey",
+        "scopeDepartment",
+        "totalOvertimeHours",
+        "totalRegularHours",
+        "overtimeEntriesCount",
+        "totalProjectsCount",
+        "completedProjectsCount",
+        "inProgressProjectsCount",
+        "totalAttendancePunches",
+        "checkInCount",
+        "checkOutCount",
+        "maintenanceOvertime",
+        "installationsOvertime",
+        "ventilationOvertime",
+        "coolingOvertime",
+        "maintenanceProjects",
+        "installationsProjects",
+        "ventilationProjects",
+        "coolingProjects",
+        "maintenancePunches",
+        "installationsPunches",
+        "ventilationPunches",
+        "coolingPunches",
+        "overtimeResetApplied",
+        "resetCutoffMs",
+        "autoGenerated",
+        "savedByUid",
+        "savedByName",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectCatalogItem": {
+      "title": "ProjectCatalogItem",
+      "description": "Master project / contract registry entry created by Admin or Senior Managers so supervisors can search by name or contract number and track all technician visits.",
+      "type": "object",
+      "properties": {
+        "contractName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "contractNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "department": {
+          "type": "string",
+          "enum": ["all", "maintenance", "installations", "ventilation", "cooling"]
+        },
+        "locationArea": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "contractName",
+        "contractNumber",
+        "department",
+        "locationArea",
+        "notes",
+        "createdByUid",
+        "createdByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Account profiles containing PII and department assignment."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role grants managed strictly by existing admins."
+    },
+    "/activationCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/ActivationCode" },
+      "description": "Admin-issued department activation codes for new account signup."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationMessage" },
+      "description": "Admin-only broadcast notifications targeted to all or specific departments."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Employees managed by their department supervisor or by Admin across all departments."
+    },
+    "/overtimeLogs/{logId}": {
+      "schema": { "$ref": "#/entities/OvertimeLog" },
+      "description": "Overtime entries scoped to an employee and department."
+    },
+    "/completedProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/CompletedProject" },
+      "description": "Completed and in-progress HVAC contracts scoped to an employee and department."
+    },
+    "/attendanceLogs/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceLog" },
+      "description": "GPS check-in and check-out attendance logs scoped to an employee and department."
+    },
+    "/activityAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/ActivityAlert" },
+      "description": "Automatic management alerts for completed/in-progress projects, attendance punches, overtime, and new employees."
+    },
+    "/monthlyArchives/{archiveId}": {
+      "schema": { "$ref": "#/entities/MonthlyArchive" },
+      "description": "Persisted full monthly summary snapshots and overtime monthly reset markers."
+    },
+    "/projectCatalog/{catalogId}": {
+      "schema": { "$ref": "#/entities/ProjectCatalogItem" },
+      "description": "Master registry of projects and contracts managed by Admin and Senior Managers."
+    }
+  }
+}

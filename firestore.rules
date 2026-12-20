@@ -1,0 +1,672 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDepartment(dept) {
+      return dept is string && dept in ['maintenance', 'installations', 'ventilation', 'cooling'];
+    }
+
+    function isValidTargetDepartment(dept) {
+      return dept is string && dept in ['all', 'maintenance', 'installations', 'ventilation', 'cooling'];
+    }
+
+    function isValidDateStr(dateStr) {
+      return dateStr is string && dateStr.size() == 10 && dateStr.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMonthStr(monthStr) {
+      return monthStr is string && monthStr.size() == 7 && monthStr.matches('^\\d{4}-\\d{2}$');
+    }
+
+    function isValidYearStr(yearStr) {
+      return yearStr is string && yearStr.size() == 4 && yearStr.matches('^\\d{4}$');
+    }
+
+    function isNonNegNum(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == 'GXyAT7hcFZRO4D3cdA37B36t6Xn2' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          request.auth.token.email == 'alihamdanali2000a@gmail.com' &&
+          request.auth.token.email_verified == true
+        )
+      );
+    }
+
+    function hasUserProfile() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function currentUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isSupervisorOf(dept) {
+      return isSignedIn() &&
+        hasUserProfile() &&
+        currentUserData().role == 'supervisor' &&
+        currentUserData().department == dept &&
+        (!('approvalStatus' in currentUserData()) || currentUserData().approvalStatus == 'approved');
+    }
+
+    function isApprovedSeniorManager() {
+      return isSignedIn() &&
+        hasUserProfile() &&
+        currentUserData().role == 'senior_manager' &&
+        currentUserData().approvalStatus == 'approved';
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'phone', 'department', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'department', 'role', 'approvalStatus', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() <= 24 &&
+        isValidDepartment(data.department) &&
+        data.role is string && data.role in ['supervisor', 'senior_manager', 'admin'] &&
+        (!('approvalStatus' in data) || (data.approvalStatus is string && data.approvalStatus in ['approved', 'pending', 'rejected'])) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedByUid', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() <= 160 &&
+        isValidId(data.grantedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidActivationCode(data) {
+      return data.keys().hasAll(['code', 'department', 'active', 'createdByUid', 'createdAt']) &&
+        data.keys().hasOnly(['code', 'department', 'active', 'createdByUid', 'createdAt']) &&
+        data.code is string && data.code.size() >= 4 && data.code.size() <= 20 &&
+        data.code.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidDepartment(data.department) &&
+        data.active is bool &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['title', 'body', 'targetDepartment', 'priority', 'senderUid', 'senderName', 'createdAt']) &&
+        data.keys().hasOnly(['title', 'body', 'targetDepartment', 'priority', 'senderUid', 'senderName', 'createdAt']) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() >= 2 && data.body.size() <= 600 &&
+        isValidTargetDepartment(data.targetDepartment) &&
+        data.priority is string && data.priority in ['normal', 'urgent'] &&
+        isValidId(data.senderUid) &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 100 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll(['employeeNumber', 'name', 'phone', 'jobTitle', 'department', 'baseDailyHours', 'ownerUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['employeeNumber', 'name', 'phone', 'jobTitle', 'department', 'baseDailyHours', 'ownerUid', 'createdAt', 'updatedAt']) &&
+        data.employeeNumber is string && data.employeeNumber.size() >= 1 && data.employeeNumber.size() <= 40 &&
+        data.employeeNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.phone is string && data.phone.size() <= 24 &&
+        data.jobTitle is string && data.jobTitle.size() <= 100 &&
+        isValidDepartment(data.department) &&
+        (data.baseDailyHours is int || data.baseDailyHours is float) &&
+        data.baseDailyHours >= 1 && data.baseDailyHours <= 24 &&
+        isValidId(data.ownerUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOvertimeLog(data) {
+      return data.keys().hasAll(['employeeId', 'employeeNumber', 'employeeName', 'department', 'workDate', 'regularHours', 'overtimeHours', 'shiftType', 'notes', 'loggedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['employeeId', 'employeeNumber', 'employeeName', 'department', 'workDate', 'regularHours', 'overtimeHours', 'shiftType', 'notes', 'loggedByUid', 'createdAt']) &&
+        isValidId(data.employeeId) &&
+        data.employeeNumber is string && data.employeeNumber.size() >= 1 && data.employeeNumber.size() <= 40 &&
+        data.employeeNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.employeeName is string && data.employeeName.size() >= 2 && data.employeeName.size() <= 120 &&
+        isValidDepartment(data.department) &&
+        isValidDateStr(data.workDate) &&
+        (data.regularHours is int || data.regularHours is float) &&
+        data.regularHours >= 0 &&
+        (data.overtimeHours is int || data.overtimeHours is float) &&
+        data.overtimeHours > 0 &&
+        data.shiftType is string && data.shiftType in ['regular', 'night', 'holiday'] &&
+        data.notes is string && data.notes.size() <= 300 &&
+        isValidId(data.loggedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAttachmentItem(att) {
+      return att is map &&
+        att.keys().hasAll(['name', 'url', 'storagePath', 'contentType', 'sizeBytes', 'uploadedByUid', 'uploadedAtIso']) &&
+        att.keys().hasOnly(['name', 'url', 'storagePath', 'contentType', 'sizeBytes', 'uploadedByUid', 'uploadedAtIso']) &&
+        att.name is string && att.name.size() >= 1 && att.name.size() <= 140 &&
+        att.url is string && att.url.size() >= 10 && att.url.size() <= 1000 &&
+        att.url.matches('^https://.*') &&
+        att.storagePath is string && att.storagePath.size() >= 1 && att.storagePath.size() <= 300 &&
+        att.storagePath.matches('^projectAttachments/(maintenance|installations|ventilation|cooling)/.*') &&
+        att.contentType is string && att.contentType.size() >= 1 && att.contentType.size() <= 120 &&
+        (att.sizeBytes is int || att.sizeBytes is float) && att.sizeBytes > 0 && att.sizeBytes <= 10485760 &&
+        isValidId(att.uploadedByUid) &&
+        att.uploadedAtIso is string && att.uploadedAtIso.size() >= 10 && att.uploadedAtIso.size() <= 40;
+    }
+
+    function isValidCompletedProject(data) {
+      return data.keys().hasAll(['employeeId', 'employeeNumber', 'employeeName', 'contractName', 'contractNumber', 'department', 'locationArea', 'completionDate', 'notes', 'loggedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['employeeId', 'employeeNumber', 'employeeName', 'technicians', 'attachments', 'durationLabel', 'contractName', 'contractNumber', 'department', 'locationArea', 'latitude', 'longitude', 'accuracyMeters', 'locationSource', 'projectStatus', 'projectMasterId', 'visitTimeLabel', 'completionDate', 'notes', 'loggedByUid', 'createdAt']) &&
+        isValidId(data.employeeId) &&
+        data.employeeNumber is string && data.employeeNumber.size() >= 1 && data.employeeNumber.size() <= 40 &&
+        data.employeeNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.employeeName is string && data.employeeName.size() >= 2 && data.employeeName.size() <= 120 &&
+        (!('technicians' in data) || (data.technicians is list && data.technicians.size() >= 1 && data.technicians.size() <= 50)) &&
+        (!('attachments' in data) || (
+          data.attachments is list &&
+          data.attachments.size() <= 10 &&
+          (data.attachments.size() == 0 || isValidAttachmentItem(data.attachments[0])) &&
+          (data.attachments.size() <= 1 || isValidAttachmentItem(data.attachments[1])) &&
+          (data.attachments.size() <= 2 || isValidAttachmentItem(data.attachments[2])) &&
+          (data.attachments.size() <= 3 || isValidAttachmentItem(data.attachments[3])) &&
+          (data.attachments.size() <= 4 || isValidAttachmentItem(data.attachments[4])) &&
+          (data.attachments.size() <= 5 || isValidAttachmentItem(data.attachments[5])) &&
+          (data.attachments.size() <= 6 || isValidAttachmentItem(data.attachments[6])) &&
+          (data.attachments.size() <= 7 || isValidAttachmentItem(data.attachments[7])) &&
+          (data.attachments.size() <= 8 || isValidAttachmentItem(data.attachments[8])) &&
+          (data.attachments.size() <= 9 || isValidAttachmentItem(data.attachments[9]))
+        )) &&
+        (!('durationLabel' in data) || (data.durationLabel is string && data.durationLabel.size() <= 80)) &&
+        (!('latitude' in data) || ((data.latitude is int || data.latitude is float) && data.latitude >= -90 && data.latitude <= 90)) &&
+        (!('longitude' in data) || ((data.longitude is int || data.longitude is float) && data.longitude >= -180 && data.longitude <= 180)) &&
+        (!('accuracyMeters' in data) || ((data.accuracyMeters is int || data.accuracyMeters is float) && data.accuracyMeters >= 0 && data.accuracyMeters <= 50000)) &&
+        (!('locationSource' in data) || (data.locationSource is string && data.locationSource in ['gps', 'manual'])) &&
+        (!('projectStatus' in data) || (data.projectStatus is string && data.projectStatus in ['completed', 'in_progress'])) &&
+        (!('projectMasterId' in data) || (data.projectMasterId is string && data.projectMasterId.size() <= 128)) &&
+        (!('visitTimeLabel' in data) || (data.visitTimeLabel is string && data.visitTimeLabel.size() <= 30)) &&
+        data.contractName is string && data.contractName.size() >= 2 && data.contractName.size() <= 160 &&
+        data.contractNumber is string && data.contractNumber.size() >= 1 && data.contractNumber.size() <= 60 &&
+        isValidDepartment(data.department) &&
+        data.locationArea is string && data.locationArea.size() <= 100 &&
+        isValidDateStr(data.completionDate) &&
+        data.notes is string && data.notes.size() <= 300 &&
+        isValidId(data.loggedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidProjectCatalogItem(data) {
+      return data.keys().hasAll(['contractName', 'contractNumber', 'department', 'locationArea', 'notes', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['contractName', 'contractNumber', 'department', 'locationArea', 'notes', 'createdByUid', 'createdByName', 'createdAt', 'updatedAt']) &&
+        data.contractName is string && data.contractName.size() >= 2 && data.contractName.size() <= 160 &&
+        data.contractNumber is string && data.contractNumber.size() >= 1 && data.contractNumber.size() <= 60 &&
+        isValidTargetDepartment(data.department) &&
+        data.locationArea is string && data.locationArea.size() <= 100 &&
+        data.notes is string && data.notes.size() <= 300 &&
+        isValidId(data.createdByUid) &&
+        data.createdByName is string && data.createdByName.size() >= 2 && data.createdByName.size() <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAttendanceLog(data) {
+      return data.keys().hasAll(['employeeId', 'employeeNumber', 'employeeName', 'department', 'punchType', 'punchDate', 'punchTimeLabel', 'latitude', 'longitude', 'accuracyMeters', 'areaAr', 'areaEn', 'locationSource', 'loggedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['employeeId', 'employeeNumber', 'employeeName', 'department', 'punchType', 'punchDate', 'punchTimeLabel', 'latitude', 'longitude', 'accuracyMeters', 'areaAr', 'areaEn', 'locationSource', 'loggedByUid', 'createdAt']) &&
+        isValidId(data.employeeId) &&
+        data.employeeNumber is string && data.employeeNumber.size() >= 1 && data.employeeNumber.size() <= 40 &&
+        data.employeeNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.employeeName is string && data.employeeName.size() >= 2 && data.employeeName.size() <= 120 &&
+        isValidDepartment(data.department) &&
+        data.punchType is string && data.punchType in ['check_in', 'check_out'] &&
+        isValidDateStr(data.punchDate) &&
+        data.punchTimeLabel is string && data.punchTimeLabel.size() >= 1 && data.punchTimeLabel.size() <= 30 &&
+        (data.latitude is int || data.latitude is float) &&
+        data.latitude >= -90 && data.latitude <= 90 &&
+        (data.longitude is int || data.longitude is float) &&
+        data.longitude >= -180 && data.longitude <= 180 &&
+        (data.accuracyMeters is int || data.accuracyMeters is float) &&
+        data.accuracyMeters >= 0 && data.accuracyMeters <= 50000 &&
+        data.areaAr is string && data.areaAr.size() >= 1 && data.areaAr.size() <= 120 &&
+        data.areaEn is string && data.areaEn.size() >= 1 && data.areaEn.size() <= 120 &&
+        data.locationSource is string && data.locationSource in ['gps', 'manual'] &&
+        isValidId(data.loggedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidActivityAlert(data) {
+      return data.keys().hasAll(['alertType', 'department', 'titleAr', 'titleEn', 'bodyAr', 'bodyEn', 'actorUid', 'actorName', 'targetTab', 'createdAt']) &&
+        data.keys().hasOnly(['alertType', 'department', 'titleAr', 'titleEn', 'bodyAr', 'bodyEn', 'actorUid', 'actorName', 'targetTab', 'relatedId', 'createdAt']) &&
+        data.alertType is string && data.alertType in ['project_completed', 'project_in_progress', 'attendance_punch', 'overtime_logged', 'employee_added'] &&
+        isValidDepartment(data.department) &&
+        data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 140 &&
+        data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 140 &&
+        data.bodyAr is string && data.bodyAr.size() >= 2 && data.bodyAr.size() <= 600 &&
+        data.bodyEn is string && data.bodyEn.size() >= 2 && data.bodyEn.size() <= 600 &&
+        isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 2 && data.actorName.size() <= 100 &&
+        data.targetTab is string && data.targetTab in ['projects', 'attendance', 'overtime', 'employees'] &&
+        (!('relatedId' in data) || (data.relatedId is string && data.relatedId.size() <= 128)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidMonthlyArchive(data) {
+      return data.keys().hasAll([
+          'monthKey', 'yearKey', 'scopeDepartment',
+          'totalOvertimeHours', 'totalRegularHours', 'overtimeEntriesCount',
+          'totalProjectsCount', 'completedProjectsCount', 'inProgressProjectsCount',
+          'totalAttendancePunches', 'checkInCount', 'checkOutCount',
+          'maintenanceOvertime', 'installationsOvertime', 'ventilationOvertime', 'coolingOvertime',
+          'maintenanceProjects', 'installationsProjects', 'ventilationProjects', 'coolingProjects',
+          'maintenancePunches', 'installationsPunches', 'ventilationPunches', 'coolingPunches',
+          'overtimeResetApplied', 'resetCutoffMs', 'autoGenerated',
+          'savedByUid', 'savedByName', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'monthKey', 'yearKey', 'scopeDepartment',
+          'totalOvertimeHours', 'totalRegularHours', 'overtimeEntriesCount',
+          'totalProjectsCount', 'completedProjectsCount', 'inProgressProjectsCount',
+          'totalAttendancePunches', 'checkInCount', 'checkOutCount',
+          'maintenanceOvertime', 'installationsOvertime', 'ventilationOvertime', 'coolingOvertime',
+          'maintenanceProjects', 'installationsProjects', 'ventilationProjects', 'coolingProjects',
+          'maintenancePunches', 'installationsPunches', 'ventilationPunches', 'coolingPunches',
+          'overtimeResetApplied', 'resetCutoffMs', 'autoGenerated',
+          'savedByUid', 'savedByName', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidMonthStr(data.monthKey) &&
+        isValidYearStr(data.yearKey) &&
+        isValidTargetDepartment(data.scopeDepartment) &&
+        isNonNegNum(data.totalOvertimeHours) &&
+        isNonNegNum(data.totalRegularHours) &&
+        isNonNegNum(data.overtimeEntriesCount) &&
+        isNonNegNum(data.totalProjectsCount) &&
+        isNonNegNum(data.completedProjectsCount) &&
+        isNonNegNum(data.inProgressProjectsCount) &&
+        isNonNegNum(data.totalAttendancePunches) &&
+        isNonNegNum(data.checkInCount) &&
+        isNonNegNum(data.checkOutCount) &&
+        isNonNegNum(data.maintenanceOvertime) &&
+        isNonNegNum(data.installationsOvertime) &&
+        isNonNegNum(data.ventilationOvertime) &&
+        isNonNegNum(data.coolingOvertime) &&
+        isNonNegNum(data.maintenanceProjects) &&
+        isNonNegNum(data.installationsProjects) &&
+        isNonNegNum(data.ventilationProjects) &&
+        isNonNegNum(data.coolingProjects) &&
+        isNonNegNum(data.maintenancePunches) &&
+        isNonNegNum(data.installationsPunches) &&
+        isNonNegNum(data.ventilationPunches) &&
+        isNonNegNum(data.coolingPunches) &&
+        data.overtimeResetApplied is bool &&
+        isNonNegNum(data.resetCutoffMs) &&
+        data.autoGenerated is bool &&
+        isValidId(data.savedByUid) &&
+        data.savedByName is string && data.savedByName.size() >= 2 && data.savedByName.size() <= 100 &&
+        data.notes is string && data.notes.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function employeeBelongsToDept(empId, dept) {
+      return exists(/databases/$(database)/documents/employees/$(empId)) &&
+        get(/databases/$(database)/documents/employees/$(empId)).data.department == dept;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. User Profiles (PII Isolated to Owner or Admin; Senior Managers Start as Pending Until Admin Approves)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().role == 'supervisor' &&
+            (!('approvalStatus' in incoming()) || incoming().approvalStatus == 'approved')
+          ) ||
+          (
+            incoming().role == 'senior_manager' &&
+            'approvalStatus' in incoming() &&
+            incoming().approvalStatus == 'pending'
+          )
+        );
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['approvalStatus', 'role', 'department', 'fullName', 'email', 'phone'])
+          ) ||
+          (
+            request.auth.uid == userId &&
+            incoming().department == existing().department &&
+            incoming().role == existing().role &&
+            ((!('approvalStatus' in incoming()) && !('approvalStatus' in existing())) ||
+              ('approvalStatus' in incoming() && 'approvalStatus' in existing() && incoming().approvalStatus == existing().approvalStatus)) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'phone'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 2. Admin Grants (Admin-Only Write)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminId &&
+        incoming().grantedByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // 2b. Activation Codes (Admin-Created; Signed-in Exact-Code Lookup Only)
+    match /activationCodes/{codeId} {
+      allow get: if isSignedIn() && isValidId(codeId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(codeId) &&
+        isValidActivationCode(incoming()) &&
+        incoming().code == codeId &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(codeId);
+    }
+
+    // 3. Notifications (Admin-Only Send/Delete; Approved Senior Managers & Supervisors Read)
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (
+        isAdmin() ||
+        isApprovedSeniorManager() ||
+        (hasUserProfile() && currentUserData().role == 'supervisor' && (existing().targetDepartment == 'all' || existing().targetDepartment == currentUserData().department))
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        isApprovedSeniorManager() ||
+        (hasUserProfile() && currentUserData().role == 'supervisor' && (resource.data.targetDepartment == 'all' || resource.data.targetDepartment == currentUserData().department))
+      );
+      allow create: if isAdmin() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(notificationId);
+    }
+
+    // 4. Employees (Admin Full Access; Approved Senior Manager Read All; Supervisor Scoped to Own Dept)
+    match /employees/{employeeId} {
+      allow get: if isSignedIn() && isValidId(employeeId) && (
+        isAdmin() ||
+        isApprovedSeniorManager() ||
+        isSupervisorOf(existing().department)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        isApprovedSeniorManager() ||
+        isSupervisorOf(resource.data.department)
+      );
+      allow create: if isSignedIn() &&
+        isValidId(employeeId) &&
+        isValidEmployee(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isSupervisorOf(incoming().department));
+      allow update: if isSignedIn() &&
+        isValidId(employeeId) &&
+        isValidEmployee(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isApprovedSeniorManager()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['employeeNumber', 'name', 'phone', 'jobTitle', 'department', 'baseDailyHours', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(employeeId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+    }
+
+    // 5. Overtime Logs (Admin & Approved Senior Manager Read/Update/Delete; Supervisor Create Only)
+    match /overtimeLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+      allow create: if isSignedIn() &&
+        isValidId(logId) &&
+        isValidOvertimeLog(incoming()) &&
+        incoming().loggedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        employeeBelongsToDept(incoming().employeeId, incoming().department) &&
+        (isAdmin() || isSupervisorOf(incoming().department));
+      allow update: if isSignedIn() &&
+        isValidId(logId) &&
+        isValidOvertimeLog(incoming()) &&
+        incoming().loggedByUid == existing().loggedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        (isAdmin() || isApprovedSeniorManager()) &&
+        employeeBelongsToDept(incoming().employeeId, incoming().department) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['employeeId', 'employeeNumber', 'employeeName', 'department', 'workDate', 'regularHours', 'overtimeHours', 'shiftType', 'notes']);
+      allow delete: if isSignedIn() && isValidId(logId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+    }
+
+    // 6. Completed Projects (Admin & Approved Senior Manager Read/Update/Delete; Supervisor Create & Read Own Dept Only — Cannot Edit/Delete Saved Projects)
+    match /completedProjects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && (
+        isAdmin() ||
+        isApprovedSeniorManager() ||
+        isSupervisorOf(existing().department)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        isApprovedSeniorManager() ||
+        isSupervisorOf(resource.data.department)
+      );
+      allow create: if isSignedIn() &&
+        isValidId(projectId) &&
+        isValidCompletedProject(incoming()) &&
+        incoming().loggedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        employeeBelongsToDept(incoming().employeeId, incoming().department) &&
+        (isAdmin() || isSupervisorOf(incoming().department));
+      allow update: if isSignedIn() &&
+        isValidId(projectId) &&
+        isValidCompletedProject(incoming()) &&
+        incoming().loggedByUid == existing().loggedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (
+            (isAdmin() || isApprovedSeniorManager()) &&
+            employeeBelongsToDept(incoming().employeeId, incoming().department) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['employeeId', 'employeeNumber', 'employeeName', 'technicians', 'attachments', 'durationLabel', 'contractName', 'contractNumber', 'department', 'locationArea', 'latitude', 'longitude', 'accuracyMeters', 'locationSource', 'projectStatus', 'projectMasterId', 'visitTimeLabel', 'completionDate', 'notes'])
+          ) ||
+          (
+            isSupervisorOf(existing().department) &&
+            existing().projectStatus == 'in_progress' &&
+            incoming().projectStatus == 'completed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['projectStatus'])
+          )
+        );
+      allow delete: if isSignedIn() && isValidId(projectId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+    }
+
+    // 7. Attendance Logs (Admin & Approved Senior Manager Read/Update/Delete; Supervisor Create Only)
+    match /attendanceLogs/{attendanceId} {
+      allow get: if isSignedIn() && isValidId(attendanceId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+      allow create: if isSignedIn() &&
+        isValidId(attendanceId) &&
+        isValidAttendanceLog(incoming()) &&
+        incoming().loggedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        employeeBelongsToDept(incoming().employeeId, incoming().department) &&
+        (isAdmin() || isSupervisorOf(incoming().department));
+      allow update: if isSignedIn() &&
+        isValidId(attendanceId) &&
+        isValidAttendanceLog(incoming()) &&
+        incoming().loggedByUid == existing().loggedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        (isAdmin() || isApprovedSeniorManager()) &&
+        employeeBelongsToDept(incoming().employeeId, incoming().department) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['punchType', 'punchDate', 'punchTimeLabel', 'latitude', 'longitude', 'accuracyMeters', 'areaAr', 'areaEn', 'locationSource']);
+      allow delete: if isSignedIn() && isValidId(attendanceId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+    }
+
+    // 8. Activity Alerts (Any Authorized Creator May Emit; Admin & Approved Senior Managers Read/Delete)
+    match /activityAlerts/{alertId} {
+      allow get: if isSignedIn() && isValidId(alertId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+      allow create: if isSignedIn() &&
+        isValidId(alertId) &&
+        isValidActivityAlert(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (isAdmin() || isApprovedSeniorManager() || isSupervisorOf(incoming().department));
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(alertId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+    }
+
+    // 9. Monthly Archives (Admin & Approved Senior Manager Read/Create/Update; Admin Delete)
+    match /monthlyArchives/{archiveId} {
+      allow get: if isSignedIn() && isValidId(archiveId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+      allow create: if isSignedIn() &&
+        isValidId(archiveId) &&
+        isValidMonthlyArchive(incoming()) &&
+        incoming().savedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isApprovedSeniorManager());
+      allow update: if isSignedIn() &&
+        isValidId(archiveId) &&
+        isValidMonthlyArchive(incoming()) &&
+        incoming().monthKey == existing().monthKey &&
+        incoming().yearKey == existing().yearKey &&
+        incoming().scopeDepartment == existing().scopeDepartment &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().savedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isApprovedSeniorManager()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'totalOvertimeHours', 'totalRegularHours', 'overtimeEntriesCount',
+          'totalProjectsCount', 'completedProjectsCount', 'inProgressProjectsCount',
+          'totalAttendancePunches', 'checkInCount', 'checkOutCount',
+          'maintenanceOvertime', 'installationsOvertime', 'ventilationOvertime', 'coolingOvertime',
+          'maintenanceProjects', 'installationsProjects', 'ventilationProjects', 'coolingProjects',
+          'maintenancePunches', 'installationsPunches', 'ventilationPunches', 'coolingPunches',
+          'overtimeResetApplied', 'resetCutoffMs', 'autoGenerated',
+          'savedByUid', 'savedByName', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(archiveId) && isAdmin();
+    }
+
+    // 10. Project Catalog (Master Project Registry: Admin & Approved Senior Manager Manage; Approved Supervisors Read Shared/Own Dept)
+    match /projectCatalog/{catalogId} {
+      allow get: if isSignedIn() && isValidId(catalogId) && (
+        isAdmin() ||
+        isApprovedSeniorManager() ||
+        (hasUserProfile() &&
+          currentUserData().role == 'supervisor' &&
+          (!('approvalStatus' in currentUserData()) || currentUserData().approvalStatus == 'approved') &&
+          (existing().department == 'all' || existing().department == currentUserData().department))
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        isApprovedSeniorManager() ||
+        (hasUserProfile() &&
+          currentUserData().role == 'supervisor' &&
+          (!('approvalStatus' in currentUserData()) || currentUserData().approvalStatus == 'approved') &&
+          (resource.data.department == 'all' || resource.data.department == currentUserData().department))
+      );
+      allow create: if isSignedIn() &&
+        isValidId(catalogId) &&
+        isValidProjectCatalogItem(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isApprovedSeniorManager());
+      allow update: if isSignedIn() &&
+        isValidId(catalogId) &&
+        isValidProjectCatalogItem(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isApprovedSeniorManager()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['contractName', 'contractNumber', 'department', 'locationArea', 'notes', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(catalogId) && (
+        isAdmin() ||
+        isApprovedSeniorManager()
+      );
+    }
+  }
+}

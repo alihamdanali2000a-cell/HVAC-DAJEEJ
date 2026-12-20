@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HVAC Dajeej</string>
+    <string name="switch_lang">العربية</string>
+    <string name="sign_in">Sign In</string>
+    <string name="create_account">Create Account</string>
+    <string name="email_method">Email</string>
+    <string name="phone_method">Kuwait Phone (+965)</string>
+    <string name="full_name_hint">Full Name</string>
+    <string name="email_hint">Email Address</string>
+    <string name="phone_hint">Kuwait Phone (e.g. 99123456)</string>
+    <string name="password_hint">Password (min 6 chars)</string>
+    <string name="remember_me">Save Login Info &amp; Enable Biometric Unlock</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="biometric_unlock">Unlock with Fingerprint / Face ID</string>
+    <string name="role_supervisor">Department Supervisor (Single Dept)</string>
+    <string name="role_senior_manager">Senior Manager (All Depts - Needs Admin Approval)</string>
+    <string name="verify_account_title">Verify &amp; Activate Account</string>
+    <string name="verification_code_hint">Admin Activation Code (or click Email Verification Link)</string>
+    <string name="check_email_verified">Check Email Verified / Activate Code</string>
+    <string name="resend_verification">Resend Verification Email</string>
+    <string name="sign_out">Sign Out</string>
+
+    <string name="dept_maintenance">Maintenance Dept</string>
+    <string name="dept_installations">Installations Dept</string>
+    <string name="dept_ventilation">Ventilation Dept</string>
+    <string name="dept_cooling">Cooling Dept</string>
+
+    <string name="nav_employees">Employees &amp; Search</string>
+    <string name="nav_add_employee">Add New Employee</string>
+    <string name="nav_overtime">Overtime Daily Logs</string>
+    <string name="nav_projects">Completed Projects</string>
+    <string name="nav_attendance">GPS Fingerprint Punch</string>
+    <string name="nav_notifications">Admin Notifications &amp; Approvals</string>
+
+    <string name="search_employee_hint">Search by employee name or number…</string>
+    <string name="all_departments">All Departments</string>
+    <string name="employee_number_hint">Employee Number (letters, numbers, -, _)</string>
+    <string name="employee_name_hint">Employee Full Name</string>
+    <string name="job_title_hint">Job Title</string>
+    <string name="base_hours_hint">Base Daily Hours (1 - 24)</string>
+    <string name="save_employee">Save Employee</string>
+
+    <string name="work_date_label">Work Date (YYYY-MM-DD)</string>
+    <string name="regular_hours_hint">Regular Hours</string>
+    <string name="overtime_hours_hint">Overtime Hours (any positive number)</string>
+    <string name="notes_hint">Notes (optional)</string>
+    <string name="save_overtime">Record Overtime</string>
+
+    <string name="select_technicians_btn">Select Technicians (1 or more)</string>
+    <string name="project_duration_hint">Time Spent on Project (e.g. 6 hrs or 3 days)</string>
+    <string name="search_project_hint">Search by contract number or project name…</string>
+    <string name="hours_admin_only_notice">Work hours totals &amp; detailed logs are visible to Admin &amp; Senior Management only.</string>
+    <string name="contract_name_hint">Contract / Project Name</string>
+    <string name="contract_number_hint">Contract Number</string>
+    <string name="completion_date_label">Completion Date (YYYY-MM-DD)</string>
+    <string name="save_project">Save Completed Project</string>
+
+    <string name="detect_gps">Detect Kuwait GPS Location</string>
+    <string name="punch_in">Check In (GPS)</string>
+    <string name="punch_out">Check Out (GPS)</string>
+    <string name="open_map">Open in Maps</string>
+
+    <string name="notif_title_hint">Notification Title</string>
+    <string name="notif_body_hint">Notification Message</string>
+    <string name="send_notification">Send Notification (Admin Only)</string>
+    <string name="generate_code">Generate Activation Code</string>
+    <string name="approve">Approve</string>
+    <string name="reject">Reject</string>
+    <string name="edit_label">Edit</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="delete_label">Delete</string>
+    <string name="projects_immutable_notice">Saved projects are locked (Admin &amp; Management only), except switching an In-Progress project to Ready when completed.</string>
+    <string name="edit_overtime_title">Edit Overtime Entry</string>
+    <string name="edit_project_title">Edit Completed Project</string>
+    <string name="edit_employee_title">Edit Employee Details</string>
+    <string name="view_details_label">Full Details</string>
+    <string name="project_full_details_title">Complete Contract &amp; Project Details</string>
+
+    <string name="pending_approval_banner">Senior Manager account is awaiting Admin approval before viewing company records.</string>
+    <string name="rejected_approval_banner">Your Senior Manager request was declined by the Admin.</string>
+
+    <string name="back_btn">Back</string>
+    <string name="nav_settings">General Settings &amp; Alerts</string>
+    <string name="project_status_label">Project Completion Status</string>
+    <string name="project_status_completed">Ready / Completed</string>
+    <string name="project_status_in_progress">Needs More Time / In Progress</string>
+    <string name="mark_project_ready">Mark Ready</string>
+    <string name="project_marked_ready_toast">Project marked as Ready / Completed</string>
+    <string name="all_statuses">All Statuses</string>
+
+    <string name="settings_account_section">Account &amp; Language</string>
+    <string name="settings_notifications_section">Notification Preferences (Allow / Mute Each)</string>
+    <string name="allow_all_notifs">Allow All</string>
+    <string name="mute_all_notifs">Mute All</string>
+    <string name="pref_push_enabled">Device Push Notifications</string>
+    <string name="pref_admin_broadcasts">Admin Broadcasts &amp; Announcements</string>
+    <string name="pref_forgot_project">Forgot Open Project Reminder</string>
+    <string name="pref_forgot_attendance">Forgot Check-In / Check-Out Punch Reminder</string>
+    <string name="pref_project_completed">Completed Project Alerts</string>
+    <string name="pref_project_in_progress">In-Progress Project Alerts</string>
+    <string name="pref_attendance_punch">GPS Punch Alerts</string>
+    <string name="pref_overtime_alerts">Overtime Entry Alerts</string>
+    <string name="pref_employee_added">New Technician Added Alerts</string>
+
+    <string name="smart_reminders_title">Smart Reminders</string>
+    <string name="team_activity_alerts_title">Live Team Activity Alerts</string>
+    <string name="open_notif_settings">Notification Settings</string>
+    <string name="cat_projects">Projects</string>
+    <string name="cat_overtime">Overtime</string>
+    <string name="cat_attendance">Punches</string>
+    <string name="search_inside_subpage_hint">Search records inside this page…</string>
+    <string name="filter_date_hint">Filter by date (YYYY-MM-DD)</string>
+    <string name="clear_filter">Clear</string>
+
+    <string name="period_day">Day</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+    <string name="period_all">All</string>
+    <string name="export_excel_btn">Export Excel (.xls)</string>
+    <string name="export_csv_btn">CSV</string>
+    <string name="save_month_btn">Save Month</string>
+    <string name="reset_overtime_btn">Save Month &amp; Reset OT</string>
+    <string name="dept_breakdown_btn">Dept Breakdown &amp; Archives</string>
+    <string name="search_ledger_hint">Search employee, project, area, dept, or date…</string>
+    <string name="active_month_ot_label">Active Month OT (Resets Monthly)</string>
+    <string name="yearly_calc_label">Yearly Total</string>
+    <string name="monthly_calc_label">Monthly Total</string>
+</resources>
